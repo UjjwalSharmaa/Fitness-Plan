@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ujjwal's Fitness Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #f5f0e8;
+    --dark: #0e0c09;
+    --stone: #2a2520;
+    --gold: #c9a84c;
+    --muted: #7a7060;
+    --accent: #e8d5a3;
+  }
+
+  body {
+    background: var(--dark);
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    padding: 4rem 2rem;
+    background: 
+      radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(201,168,76,0.05) 0%, transparent 50%),
+      var(--dark);
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9a84c' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 1;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.2s;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 10vw, 7rem);
+    font-weight: 300;
+    line-height: 0.95;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.4s;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    font-size: 0.95rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    max-width: 380px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.6s;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    margin-top: 3rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.8s;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 0.3rem;
+  }
+
+  .divider-line {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    margin: 0 auto 3rem;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 1s;
+  }
+
+  /* SECTIONS */
+  .section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .section-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 2.5rem;
+  }
+
+  /* WORKOUT GRID */
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1px;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.15);
+  }
+
+  .day-card {
+    background: var(--dark);
+    padding: 1.8rem;
+    transition: background 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .day-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+
+  .day-card:hover::before { transform: scaleX(1); }
+  .day-card:hover { background: var(--stone); }
+
+  .day-card.rest {
+    background: rgba(201,168,76,0.03);
+  }
+
+  .day-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    margin-bottom: 0.4rem;
+  }
+
+  .day-focus {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 400;
+    margin-bottom: 1rem;
+    color: var(--cream);
+  }
+
+  .exercise-list {
+    list-style: none;
+  }
+
+  .exercise-list li {
+    font-size: 0.82rem;
+    color: var(--muted);
+    padding: 0.3rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .exercise-list li:last-child { border-bottom: none; }
+
+  .sets {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.85rem;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+
+  /* DIET SECTION */
+  .macro-bar {
+    display: flex;
+    gap: 0;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 1.5rem 0;
+  }
+
+  .macro-protein { background: var(--gold); flex: 1.5; }
+  .macro-carbs   { background: #8b7355; flex: 2.5; }
+  .macro-fat     { background: #4a3f2e; flex: 1; }
+
+  .macro-legend {
+    display: flex;
+    gap: 1.5rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 2rem;
+  }
+
+  .macro-legend span::before {
+    content: '●';
+    margin-right: 0.4rem;
+  }
+
+  .macro-legend span:nth-child(1)::before { color: var(--gold); }
+  .macro-legend span:nth-child(2)::before { color: #8b7355; }
+  .macro-legend span:nth-child(3)::before { color: #4a3f2e; }
+
+  .meal-timeline {
+    position: relative;
+    padding-left: 2rem;
+  }
+
+  .meal-timeline::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+  }
+
+  .meal {
+    position: relative;
+    margin-bottom: 2rem;
+  }
+
+  .meal::before {
+    content: '';
+    position: absolute;
+    left: -1.65rem;
+    top: 0.45rem;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--dark);
+  }
+
+  .meal-time {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    margin-bottom: 0.2rem;
+  }
+
+  .meal-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .meal-items {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .meal-protein {
+    display: inline-block;
+    margin-top: 0.4rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    border: 1px solid rgba(201,168,76,0.3);
+    padding: 0.1rem 0.5rem;
+    border-radius: 2px;
+  }
+
+  /* SUPPLEMENT SECTION */
+  .supp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.1);
+  }
+
+  .supp-card {
+    background: var(--dark);
+    padding: 1.5rem;
+  }
+
+  .supp-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    margin-bottom: 0.4rem;
+  }
+
+  .supp-dose {
+    font-size: 0.78rem;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .supp-note {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.15rem 0.6rem;
+    border-radius: 2px;
+    margin-bottom: 0.5rem;
+  }
+
+  .tag-yes { background: rgba(201,168,76,0.15); color: var(--gold); }
+  .tag-opt { background: rgba(139,115,85,0.15); color: #8b7355; }
+  .tag-skip { background: rgba(100,80,60,0.15); color: #6a5540; }
+
+  /* TIPS */
+  .tips-list {
+    list-style: none;
+    counter-reset: tips;
+  }
+
+  .tips-list li {
+    counter-increment: tips;
+    display: flex;
+    gap: 1.5rem;
+    padding: 1.2rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .tips-list li::before {
+    content: counter(tips, decimal-leading-zero);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    color: rgba(201,168,76,0.25);
+    min-width: 2rem;
+    line-height: 1.3;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 4rem 2rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-style: italic;
+    color: var(--muted);
+    border-top: 1px solid rgba(201,168,76,0.1);
+  }
+
+  .gold { color: var(--gold); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @media (max-width: 600px) {
+    .supp-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-eyebrow">Personalized Plan · Vegetarian · 12 Weeks</p>
+  <h1 class="hero-title">Forge Your<br><em>Physique</em></h1>
+  <p class="hero-sub">Built for 5'11" · 69 kg · Vegetarian · Goal: Classical muscle density</p>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">5</div>
+      <div class="stat-label">Days Training</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">3000</div>
+      <div class="stat-label">Target Calories</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">155g</div>
+      <div class="stat-label">Protein / Day</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider-line"></div>
+
+<!-- WORKOUT -->
+<div class="section" id="workout">
+  <p class="section-label">Phase 01 · Foundation</p>
+  <h2 class="section-title">Weekly<br>Training Split</h2>
+
+  <div class="week-grid">
+
+    <div class="day-card">
+      <div class="day-name">Monday</div>
+      <div class="day-focus">Chest + Triceps</div>
+      <ul class="exercise-list">
+        <li>Barbell Bench Press <span class="sets">4×8</span></li>
+        <li>Incline DB Press <span class="sets">3×10</span></li>
+        <li>Cable Fly / Pec Deck <span class="sets">3×12</span></li>
+        <li>Dips (weighted if possible) <span class="sets">3×10</span></li>
+        <li>Tricep Pushdown <span class="sets">3×12</span></li>
+        <li>Overhead Tricep Ext. <span class="sets">2×15</span></li>
+      </ul>
+    </div>
+
+    <div class="day-card">
+      <div class="day-name">Tuesday</div>
+      <div class="day-focus">Back + Biceps</div>
+      <ul class="exercise-list">
+        <li>Deadlift <span class="sets">4×5</span></li>
+        <li>Pull-ups / Lat Pulldown <span class="sets">4×8</span></li>
+        <li>Barbell Row <span class="sets">3×8</span></li>
+        <li>Seated Cable Row <span class="sets">3×12</span></li>
+        <li>Face Pulls <span class="sets">3×15</span></li>
+        <li>Barbell Curl <span class="sets">3×10</span></li>
+      </ul>
+    </div>
+
+    <div class="day-card rest">
+      <div class="day-name">Wednesday</div>
+      <div class="day-focus">Active Recovery</div>
+      <ul class="exercise-list">
+        <li>20–30 min walk</li>
+        <li>Stretching / Mobility</li>
+        <li>Light core work</li>
+      </ul>
+    </div>
+
+    <div class="day-card">
+      <div class="day-name">Thursday</div>
+      <div class="day-focus">Shoulders + Traps</div>
+      <ul class="exercise-list">
+        <li>Overhead Press (BB) <span class="sets">4×8</span></li>
+        <li>DB Lateral Raises <span class="sets">4×15</span></li>
+        <li>Front Raises <span class="sets">3×12</span></li>
+        <li>Barbell Shrugs <span class="sets">4×12</span></li>
+        <li>Rear Delt Fly <span class="sets">3×15</span></li>
+        <li>Arnold Press <span class="sets">2×12</span></li>
+      </ul>
+    </div>
+
+    <div class="day-card">
+      <div class="day-name">Friday</div>
+      <div class="day-focus">Legs + Core</div>
+      <ul class="exercise-list">
+        <li>Barbell Squat <span class="sets">4×8</span></li>
+        <li>Romanian Deadlift <span class="sets">3×10</span></li>
+        <li>Leg Press <span class="sets">3×12</span></li>
+        <li>Leg Curl <span class="sets">3×12</span></li>
+        <li>Calf Raises <span class="sets">4×20</span></li>
+        <li>Plank + Hanging Knee Raise <span class="sets">3×max</span></li>
+      </ul>
+    </div>
+
+    <div class="day-card">
+      <div class="day-name">Saturday</div>
+      <div class="day-focus">Push (Volume Day)</div>
+      <ul class="exercise-list">
+        <li>DB Bench Press <span class="sets">4×12</span></li>
+        <li>Machine Shoulder Press <span class="sets">4×12</span></li>
+        <li>Cable Lateral Raise <span class="sets">4×15</span></li>
+        <li>Chest Dips <span class="sets">3×12</span></li>
+        <li>Skull Crushers <span class="sets">3×12</span></li>
+        <li>Cable Pushdown <span class="sets">2×15</span></li>
+      </ul>
+    </div>
+
+    <div class="day-card rest" style="grid-column: 1 / -1;">
+      <div class="day-name">Sunday</div>
+      <div class="day-focus">Full Rest</div>
+      <ul class="exercise-list">
+        <li>Sleep 8–9 hours · Eat at maintenance · Recover</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- DIET -->
+<div class="section" id="diet">
+  <p class="section-label">Phase 02 · Nutrition</p>
+  <h2 class="section-title">Vegetarian<br>Meal Plan</h2>
+
+  <div class="macro-bar">
+    <div class="macro-protein"></div>
+    <div class="macro-carbs"></div>
+    <div class="macro-fat"></div>
+  </div>
+  <div class="macro-legend">
+    <span>Protein ~155g</span>
+    <span>Carbs ~320g</span>
+    <span>Fat ~70g</span>
+  </div>
+
+  <div class="meal-timeline">
+
+    <div class="meal">
+      <div class="meal-time">7:00 AM · Wake Up</div>
+      <div class="meal-name">Power Breakfast</div>
+      <div class="meal-items">
+        3 whole eggs (scrambled/boiled) · 2 slices whole wheat toast<br>
+        1 cup full-fat milk · 1 banana · handful of soaked almonds (8–10)
+      </div>
+      <span class="meal-protein">~38g protein</span>
+    </div>
+
+    <div class="meal">
+      <div class="meal-time">10:30 AM · Mid-Morning</div>
+      <div class="meal-name">Curd + Fruit Bowl</div>
+      <div class="meal-items">
+        1 cup Greek curd (hung curd / chakka) · 1 apple or orange<br>
+        1 tbsp peanut butter on rice cake
+      </div>
+      <span class="meal-protein">~18g protein</span>
+    </div>
+
+    <div class="meal">
+      <div class="meal-time">1:00 PM · Lunch</div>
+      <div class="meal-name">Dal + Paneer Thali</div>
+      <div class="meal-items">
+        2 cups cooked dal (moong/masoor) · 100g paneer sabzi<br>
+        2 rotis or 1.5 cups rice · 1 katori sabzi · salad
+      </div>
+      <span class="meal-protein">~40g protein</span>
+    </div>
+
+    <div class="meal">
+      <div class="meal-time">4:00 PM · Pre-Workout</div>
+      <div class="meal-name">Fuel Snack</div>
+      <div class="meal-items">
+        1 scoop whey in milk or water · 1 banana<br>
+        (take 30 min before training)
+      </div>
+      <span class="meal-protein">~28g protein</span>
+    </div>
+
+    <div class="meal">
+      <div class="meal-time">7:30 PM · Post-Workout</div>
+      <div class="meal-name">Recovery Dinner</div>
+      <div class="meal-items">
+        100g soya chunks curry · 2 rotis or rajma rice<br>
+        1 cup cooked dal · mixed vegetable sabzi
+      </div>
+      <span class="meal-protein">~42g protein</span>
+    </div>
+
+    <div class="meal">
+      <div class="meal-time">10:00 PM · Before Bed</div>
+      <div class="meal-name">Casein Snack</div>
+      <div class="meal-items">
+        1 cup warm milk with a pinch of turmeric<br>
+        10 almonds or 2 tbsp peanut butter
+      </div>
+      <span class="meal-protein">~12g protein</span>
+    </div>
+
+  </div>
+
+  <p style="font-size:0.78rem; color: var(--muted); margin-top: 1rem;">
+    ⚠ On <strong style="color:var(--accent)">Tuesdays</strong> (no eggs): replace eggs with 150g paneer or extra soya. Protein target stays the same.
+  </p>
+</div>
+
+<!-- SUPPLEMENTS -->
+<div class="section" id="supps">
+  <p class="section-label">Phase 03 · Stack</p>
+  <h2 class="section-title">Supplement<br>Protocol</h2>
+
+  <div class="supp-grid">
+    <div class="supp-card">
+      <div class="tag tag-yes">Recommended</div>
+      <div class="supp-name">Whey Protein</div>
+      <div class="supp-dose">1 scoop (25g) · Pre or Post Workout</div>
+      <div class="supp-note">MuscleBlaze Biozyme or Nakpro. Fills your protein gap without cooking. Priority #1.</div>
+    </div>
+
+    <div class="supp-card">
+      <div class="tag tag-opt">Optional</div>
+      <div class="supp-name">Creatine Monohydrate</div>
+      <div class="supp-dose">3–5g/day · With water post workout</div>
+      <div class="supp-note">Hair loss was pre-existing — creatine likely not the cause. Try 3g/day. Skip if still worried. Gains are real but modest.</div>
+    </div>
+
+    <div class="supp-card">
+      <div class="tag tag-yes">Recommended</div>
+      <div class="supp-name">Vitamin B12</div>
+      <div class="supp-dose">500mcg · Daily with breakfast</div>
+      <div class="supp-note">Vegetarians are almost always deficient. Critical for energy, nerve function, and recovery. Non-negotiable.</div>
+    </div>
+
+    <div class="supp-card">
+      <div class="tag tag-yes">Recommended</div>
+      <div class="supp-name">Vitamin D3 + K2</div>
+      <div class="supp-dose">2000 IU D3 · Daily</div>
+      <div class="supp-note">Most Indians are deficient. Boosts testosterone, bone density, and immunity. Cheap and impactful.</div>
+    </div>
+
+    <div class="supp-card">
+      <div class="tag tag-opt">Later</div>
+      <div class="supp-name">Omega-3</div>
+      <div class="supp-dose">1–2g EPA+DHA · With dinner</div>
+      <div class="supp-note">Reduces inflammation, helps recovery. Algae-based omega-3 is veg-friendly. Add after 6–8 weeks.</div>
+    </div>
+
+    <div class="supp-card">
+      <div class="tag tag-skip">Not Needed</div>
+      <div class="supp-name">Pre-Workout / Fat Burners</div>
+      <div class="supp-dose">—</div>
+      <div class="supp-note">Marketing fluff at your stage. A banana + coffee does the same job. Save the money for real food.</div>
+    </div>
+  </div>
+</div>
+
+<!-- RULES -->
+<div class="section" id="rules">
+  <p class="section-label">Phase 04 · Principles</p>
+  <h2 class="section-title">Golden<br>Rules</h2>
+
+  <ul class="tips-list">
+    <li>Progressive overload is the only rule that matters in the gym. If you're not adding weight or reps week over week, you're not growing — period.</li>
+    <li>Hit 155g protein daily before worrying about anything else. Food is your most important supplement.</li>
+    <li>Sleep 7–9 hours every night. Muscle is built during sleep, not during training. This is non-negotiable.</li>
+    <li>Soya chunks are your best friend — 52g protein per 100g dry weight, dirt cheap, and vegetarian. Eat them daily.</li>
+    <li>Track your food for at least 4 weeks using MyFitnessPal. Most people undereat by 500+ calories without realizing it.</li>
+    <li>Consistency over intensity. Show up 5 days a week for 12 weeks, and the results will be undeniable.</li>
+    <li>Weigh yourself every Monday morning on an empty stomach. Aim for +0.5–1kg per month. Any faster = fat gain.</li>
+  </ul>
+</div>
+
+<footer>
+  "The statue already exists inside the stone.<br>
+  <span class="gold">You just have to remove what isn't you."</span>
+</footer>
+
+<script>
+  // Intersection Observer for scroll animations
+  const sections = document.querySelectorAll('.section');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

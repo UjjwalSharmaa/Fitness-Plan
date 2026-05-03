@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Physique Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Syne:wght@400;600;700;800&family=Syne+Mono&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f2ede6;
+  --ink: #1a1510;
+  --rust: #b8441a;
+  --rust-light: #d4632e;
+  --sand: #d4c4a8;
+  --warm-mid: #8c7355;
+  --paper: #ede8df;
+  --highlight: #f7c59f;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Syne', sans-serif;
+  font-weight: 400;
+  overflow-x: hidden;
+}
+
+/* ── NOISE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-left {
+  background: var(--ink);
+  padding: 5rem 3rem 5rem 4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-left::after {
+  content: '';
+  position: absolute;
+  bottom: -80px; right: -80px;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(184,68,26,0.3), transparent 70%);
+}
+
+.hero-right {
+  background: var(--rust);
+  padding: 5rem 4rem 5rem 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-right::before {
+  content: 'II';
+  position: absolute;
+  top: -2rem; right: -1rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 22rem;
+  font-weight: 900;
+  color: rgba(255,255,255,0.06);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.badge {
+  display: inline-block;
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 2rem;
+  width: fit-content;
+  opacity: 0;
+  animation: slideIn 0.6s ease forwards 0.2s;
+}
+
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  font-weight: 900;
+  line-height: 0.92;
+  color: #fff;
+  margin-bottom: 2rem;
+  opacity: 0;
+  animation: slideIn 0.6s ease forwards 0.4s;
+}
+
+.hero-title span {
+  display: block;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--rust-light);
+}
+
+.hero-desc {
+  font-size: 0.82rem;
+  line-height: 1.8;
+  color: rgba(255,255,255,0.45);
+  max-width: 300px;
+  opacity: 0;
+  animation: slideIn 0.6s ease forwards 0.6s;
+}
+
+.stat-block {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.1);
+  margin-top: 3rem;
+  opacity: 0;
+  animation: slideIn 0.6s ease forwards 0.8s;
+}
+
+.stat-item {
+  background: var(--ink);
+  padding: 1.2rem;
+}
+
+.stat-n {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1;
+}
+
+.stat-l {
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  margin-top: 0.3rem;
+}
+
+.hero-right-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.1;
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: slideIn 0.6s ease forwards 0.5s;
+}
+
+.diagnosis-list {
+  list-style: none;
+  opacity: 0;
+  animation: slideIn 0.6s ease forwards 0.7s;
+}
+
+.diagnosis-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.7);
+  line-height: 1.5;
+}
+
+.diagnosis-list li::before {
+  content: '→';
+  color: rgba(255,255,255,0.4);
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.diagnosis-list li strong { color: #fff; }
+
+/* ── SECTION WRAPPER ── */
+.wrap {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 5rem 2rem;
+}
+
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.sec-num {
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--rust);
+  letter-spacing: 0.1em;
+}
+
+.sec-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.sec-title em { font-style: italic; color: var(--rust); }
+
+/* ── PHASE TABS ── */
+.phase-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 2.5rem;
+  border: 2px solid var(--ink);
+}
+
+.tab {
+  flex: 1;
+  padding: 1rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--warm-mid);
+  border-right: 2px solid var(--ink);
+  transition: all 0.25s ease;
+  text-align: center;
+}
+
+.tab:last-child { border-right: none; }
+.tab.active { background: var(--ink); color: #fff; }
+.tab:hover:not(.active) { background: var(--sand); }
+
+/* ── WORKOUT CARDS ── */
+.phase-content { display: none; }
+.phase-content.active { display: block; }
+
+.phase-intro {
+  background: var(--ink);
+  color: #fff;
+  padding: 1.5rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1px;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.phase-intro-text { font-size: 0.82rem; color: rgba(255,255,255,0.6); max-width: 500px; line-height: 1.6; }
+.phase-intro-text strong { color: #fff; }
+
+.phase-meta {
+  display: flex;
+  gap: 2rem;
+  flex-shrink: 0;
+}
+
+.pm-item { text-align: right; }
+.pm-val {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--rust-light);
+  line-height: 1;
+}
+.pm-label { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.3); }
+
+.days-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1px;
+  background: var(--sand);
+}
+
+.day-card {
+  background: var(--paper);
+  padding: 1.8rem;
+  transition: background 0.2s;
+  cursor: default;
+}
+
+.day-card:hover { background: #fff; }
+
+.day-card.rest-day { background: var(--bg); }
+.day-card.rest-day:hover { background: var(--bg); }
+
+.day-tag {
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--rust);
+  margin-bottom: 0.4rem;
+}
+
+.day-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+.day-sub {
+  font-size: 0.72rem;
+  color: var(--warm-mid);
+  margin-bottom: 1.2rem;
+  font-style: italic;
+}
+
+.ex-list { list-style: none; }
+
+.ex-list li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  font-size: 0.78rem;
+}
+
+.ex-list li:last-child { border: none; }
+.ex-name { color: var(--ink); }
+.ex-sets {
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--rust);
+  white-space: nowrap;
+}
+.ex-note {
+  font-size: 0.65rem;
+  color: var(--warm-mid);
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.tip-box {
+  background: var(--rust);
+  color: #fff;
+  padding: 1rem 1.5rem;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  margin-top: 1px;
+}
+.tip-box strong { font-weight: 700; }
+
+/* ── DIET SECTION ── */
+.diet-section { background: var(--ink); color: #fff; }
+
+.diet-inner { max-width: 1000px; margin: 0 auto; padding: 5rem 2rem; }
+
+.diet-sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+
+.diet-sec-num { font-family: 'Syne Mono', monospace; font-size: 0.75rem; color: var(--rust-light); }
+.diet-sec-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 900; }
+.diet-sec-title em { font-style: italic; color: var(--rust-light); }
+
+.calorie-bar-wrap { margin: 2rem 0; }
+
+.calorie-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 0.6rem;
+}
+
+.calorie-bar {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.calorie-fill {
+  height: 100%;
+  border-radius: 3px;
+  animation: fillBar 1.5s ease forwards;
+  transform-origin: left;
+}
+
+@keyframes fillBar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.macro-row {
+  display: flex;
+  gap: 2rem;
+  margin-bottom: 3rem;
+  flex-wrap: wrap;
+}
+
+.macro-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.6);
+}
+
+.macro-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+.meals-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: rgba(255,255,255,0.08);
+}
+
+.meal-card {
+  background: #1a1510;
+  padding: 1.8rem;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.2s;
+}
+
+.meal-card:hover { background: #221e18; }
+
+.meal-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--rust);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+
+.meal-card:hover::before { transform: scaleX(1); }
+
+.meal-time {
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  color: var(--rust-light);
+  margin-bottom: 0.3rem;
+}
+
+.meal-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.8rem;
+}
+
+.meal-items {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.8;
+}
+
+.meal-items strong { color: rgba(255,255,255,0.8); }
+
+.meal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid rgba(255,255,255,0.07);
+}
+
+.meal-protein {
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--rust-light);
+  letter-spacing: 0.1em;
+}
+
+.meal-cal {
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.25);
+  letter-spacing: 0.1em;
+}
+
+.tuesday-note {
+  background: rgba(184,68,26,0.15);
+  border-left: 3px solid var(--rust);
+  padding: 1rem 1.5rem;
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.7;
+  margin-top: 1px;
+}
+
+.tuesday-note strong { color: var(--rust-light); }
+
+/* ── SUPPLEMENTS ── */
+.supps-section { background: var(--paper); }
+
+.supp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--sand);
+  border: 1px solid var(--sand);
+}
+
+.supp-card {
+  background: var(--bg);
+  padding: 1.8rem;
+  transition: background 0.2s;
+}
+
+.supp-card:hover { background: #fff; }
+
+.supp-status {
+  display: inline-block;
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.6rem;
+  border-radius: 2px;
+  margin-bottom: 0.8rem;
+}
+
+.status-yes { background: rgba(184,68,26,0.12); color: var(--rust); }
+.status-opt { background: rgba(140,115,85,0.15); color: var(--warm-mid); }
+.status-no  { background: rgba(0,0,0,0.06); color: #aaa; }
+
+.supp-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+}
+
+.supp-dose {
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--rust);
+  letter-spacing: 0.1em;
+  margin-bottom: 0.7rem;
+}
+
+.supp-note { font-size: 0.78rem; color: var(--warm-mid); line-height: 1.6; }
+
+/* ── PRINCIPLES ── */
+.principles-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--sand);
+}
+
+.principle {
+  background: var(--bg);
+  padding: 2rem;
+  display: flex;
+  gap: 1.5rem;
+  transition: background 0.2s;
+}
+
+.principle:hover { background: #fff; }
+
+.p-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 3rem;
+  font-weight: 900;
+  color: rgba(0,0,0,0.06);
+  line-height: 1;
+  flex-shrink: 0;
+  min-width: 3rem;
+}
+
+.p-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.p-text { font-size: 0.78rem; color: var(--warm-mid); line-height: 1.7; }
+
+/* ── TIMELINE ── */
+.timeline-section { background: var(--rust); color: #fff; }
+
+.timeline-inner { max-width: 1000px; margin: 0 auto; padding: 5rem 2rem; }
+
+.tl-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+
+.tl-num { font-family: 'Syne Mono', monospace; font-size: 0.75rem; color: rgba(255,255,255,0.5); }
+.tl-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 900; }
+
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: rgba(255,255,255,0.15);
+}
+
+.tl-item {
+  background: var(--rust);
+  padding: 2rem 1.5rem;
+  position: relative;
+}
+
+.tl-period {
+  font-family: 'Syne Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 0.8rem;
+}
+
+.tl-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 0.8rem;
+  line-height: 1.2;
+}
+
+.tl-text { font-size: 0.75rem; color: rgba(255,255,255,0.65); line-height: 1.7; }
+
+.tl-weight {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 900;
+  color: rgba(255,255,255,0.2);
+  margin-top: 1rem;
+  line-height: 1;
+}
+
+/* ── FOOTER ── */
+footer {
+  background: var(--ink);
+  text-align: center;
+  padding: 4rem 2rem;
+  color: rgba(255,255,255,0.25);
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 1rem;
+}
+
+footer strong { color: rgba(255,255,255,0.6); display: block; margin-top: 0.5rem; }
+
+/* ── SCROLL REVEAL ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ── ANIMATIONS ── */
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-15px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 700px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-right { padding: 3rem 2rem; }
+  .hero-left  { padding: 4rem 2rem 3rem; }
+  .meals-grid { grid-template-columns: 1fr; }
+  .supp-grid  { grid-template-columns: 1fr 1fr; }
+  .timeline   { grid-template-columns: 1fr 1fr; }
+  .principles-grid { grid-template-columns: 1fr; }
+  .phase-tabs { flex-wrap: wrap; }
+  .tab { flex: 1 1 40%; }
+}
+
+@media (max-width: 450px) {
+  .supp-grid { grid-template-columns: 1fr; }
+  .timeline  { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="badge">Intermediate · 2.5 Yrs · Level Up Protocol</div>
+    <h1 class="hero-title">
+      Break The<br>
+      <span>Plateau</span>
+    </h1>
+    <p class="hero-desc">
+      You've built the foundation. Now it's time to eat, lift heavy, and grow into the physique you've been training toward. <strong style="color:#fff">The gym was never the problem.</strong>
+    </p>
+    <div class="stat-block">
+      <div class="stat-item">
+        <div class="stat-n">69kg</div>
+        <div class="stat-l">Current Weight</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-n">80kg</div>
+        <div class="stat-l">12-Month Target</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-n">3,200</div>
+        <div class="stat-l">Daily Calories</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-n">160g</div>
+        <div class="stat-l">Protein Target</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <h2 class="hero-right-title">Why You're<br>Not Growing</h2>
+    <ul class="diagnosis-list">
+      <li><strong>Chronic undereating.</strong> At 5'11 & 69kg after 2.5 years — you've been near maintenance the whole time.</li>
+      <li><strong>Protein gap.</strong> 3 eggs + random veg food ≈ 80g protein. You need 160g. That gap explains everything.</li>
+      <li><strong>Stale stimulus.</strong> Your body adapted. Same program = no new growth signal.</li>
+      <li><strong>No tracking.</strong> You can't fix what you don't measure. Start this week.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ══ WORKOUT ══ -->
+<section class="wrap reveal" id="workout">
+  <div class="sec-head">
+    <span class="sec-num">01 / TRAINING</span>
+    <h2 class="sec-title">Strength-First <em>Split</em></h2>
+  </div>
+
+  <p style="font-size:0.82rem; color:var(--warm-mid); max-width:600px; margin-bottom:2rem; line-height:1.8;">
+    Since you have 2.5 years of base, we skip beginner programming. This is a <strong>periodized push/pull/legs</strong> split cycling between two phases every 8 weeks — heavy compound strength, then hypertrophy volume. New stimulus = new growth.
+  </p>
+
+  <div class="phase-tabs">
+    <button class="tab active" onclick="switchPhase('strength')">Phase A · Strength (Wk 1–8)</button>
+    <button class="tab" onclick="switchPhase('hypertrophy')">Phase B · Hypertrophy (Wk 9–16)</button>
+  </div>
+
+  <!-- PHASE A: STRENGTH -->
+  <div class="phase-content active" id="phase-strength">
+    <div class="phase-intro">
+      <div class="phase-intro-text">
+        <strong>Goal: Force new neuromuscular adaptation.</strong> Heavy weights, low reps. Your body stopped growing because the stimulus is the same — 4–6 rep range on compounds will shock your system and build dense, thick muscle.
+      </div>
+      <div class="phase-meta">
+        <div class="pm-item">
+          <div class="pm-val">4–6</div>
+          <div class="pm-label">Rep Range</div>
+        </div>
+        <div class="pm-item">
+          <div class="pm-val">3–5</div>
+          <div class="pm-label">Sets</div>
+        </div>
+        <div class="pm-item">
+          <div class="pm-val">3–4m</div>
+          <div class="pm-label">Rest</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="days-grid">
+      <div class="day-card">
+        <div class="day-tag">Monday</div>
+        <div class="day-title">Push — Heavy</div>
+        <div class="day-sub">Chest · Shoulders · Triceps</div>
+        <ul class="ex-list">
+          <li><span class="ex-name">Barbell Bench Press</span><span class="ex-sets">5×4–6</span><span class="ex-note">Main lift</span></li>
+          <li><span class="ex-name">Overhead Press (BB)</span><span class="ex-sets">4×5–6</span><span class="ex-note">Standing</span></li>
+          <li><span class="ex-name">Incline DB Press</span><span class="ex-sets">4×6–8</span><span class="ex-note">Upper chest</span></li>
+          <li><span class="ex-name">Weighted Dips</span><span class="ex-sets">3×6–8</span><span class="ex-note">Bodyweight+</span></li>
+          <li><span class="ex-name">Close-Grip Bench</span><span class="ex-sets">3×6</span><span class="ex-note">Tricep mass</span></li>
+        </ul>
+      </div>
+
+      <div class="day-card">
+        <div class="day-tag">Tuesday</div>
+        <div class="day-title">Pull — Heavy</div>
+        <div class="day-sub">Back · Biceps · Rear Delts</div>
+        <ul class="ex-list">
+          <li><span class="ex-name">Deadlift</span><span class="ex-sets">5×3–5</span><span class="ex-note">King lift</span></li>
+          <li><span class="ex-name">Weighted Pull-ups</span><span class="ex-sets">4×5–6</span><span class="ex-note">Add weight</span></li>
+          <li><span class="ex-name">Barbell Row (Pendlay)</span><span class="ex-sets">4×5–6</span><span class="ex-note">Heavy & strict</span></li>
+          <li><span class="ex-name">Chest-Supported Row</span><span class="ex-sets">3×8</span><span class="ex-note">No cheat</span></li>
+          <li><span class="ex-name">Barbell Curl</span><span class="ex-sets">3×6–8</span><span class="ex-note">Heavy</span></li>
+        </ul>
+      </div>
+
+      <div class="day-card">
+        <div class="day-tag">Wednesday</div>
+        <div class="day-title">Legs — Heavy</div>
+        <div class="day-sub">Quads · Hamstrings · Glutes</div>
+        <ul class="ex-list">
+          <li><span class="ex-name">Barbell Squat</span><span class="ex-sets">5×4–6</span><span class="ex-note">ATG depth</span></li>
+          <li><span class="ex-name">Romanian Deadlift</span><span class="ex-sets">4×6–8</span><span class="ex-note">Feel stretch</span></li>
+          <li><span class="ex-name">Leg Press</span><span class="ex-sets">3×8</span><span class="ex-note">High foot</span></li>
+          <li><span class="ex-name">Nordic Curl / Leg Curl</span><span class="ex-sets">3×8</span><span class="ex-note">Slow eccentric</span></li>
+          <li><span class="ex-name">Calf Raises</span><span class="ex-sets">4×10</span><span class="ex-note">Weighted</span></li>
+        </ul>
+      </div>
+
+      <div class="day-card rest-day">
+        <div class="day-tag">Thursday</div>
+        <div class="day-title">Rest / Core</div>
+        <div class="day-sub">Active Recovery</div>
+        <ul class="ex-list">
+          <li><span class="ex-name">Hanging Leg Raise</span><span class="ex-sets">3×12</span></li>
+          <li><span class="ex-name">Ab Wheel Rollout</span><span class="ex-sets">3×10</span></li>
+          <li><span class="ex-name">Face Pulls</span><span class="ex-sets">3×15</span><span class="ex-note">Shoulder health</span></li>
+          <li><span class="ex-name">20 min walk</span></li>
+        </ul>
+      </div>
+
+      <div class="day-card">
+        <div class="day-tag">Friday</div>
+        <div class="day-title">Push — Volume</div>
+        <div class="day-sub">Shoulders focus</div>
+        <ul class="ex-list">
+          <li><span class="ex-name">DB Shoulder Press</span><span class="ex-sets">4×8–10</span><span class="ex-note">Seated</span></li>
+          <li><span class="ex-name">DB Lateral Raise</span><span class="ex-sets">5×12–15</span><span class="ex-note">Width maker</span></li>
+          <li><span class="ex-name">Cable Lateral Raise</span><span class="ex-sets">3×15</span><span class="ex-note">Constant tension</span></li>
+          <li><span class="ex-name">Incline DB Fly</span><span class="ex-sets">3×12</span></li>
+          <li><span class="ex-name">Tricep Pushdown</span><span class="ex-sets">3×12</span></li>
+          <li><span class="ex-name">Overhead Ext. (cable)</span><span class="ex-sets">3×12</span></li>
+        </ul>
+      </div>
+
+      <div class="day-card">
+        <div class="day-tag">Saturday</div>
+        <div class="day-title">Pull — Volume</div>
+        <div class="day-sub">Back thickness & width</div>
+        <ul class="ex-list">
+          <li><span class="ex-name">Lat Pulldown (wide)</span><span class="ex-sets">4×10–12</span><span class="ex-note">Width</span></li>
+          <li><span class="ex-name">Cable Row (close grip)</span><span class="ex-sets">4×10–12</span><span class="ex-note">Thickness</span></li>
+          <li><span class="ex-name">Single Arm DB Row</span><span class="ex-sets">3×12</span><span class="ex-note">Full stretch</span></li>
+          <li><span class="ex-name">Barbell Shrug</span><span class="ex-sets">4×12</span><span class="ex-note">Trap mass</span></li>
+          <li><span class="ex-name">Hammer Curl</span><span class="ex-sets">3×12</span></li>
+          <li><span class="ex-name">Face Pulls</span><span class="ex-sets">3×15</span></li>
+        </ul>
+      </div>
+
+      <div class="day-card rest-day" style="grid-column: 1 / -1;">
+        <div class="day-tag">Sunday</div>
+        <div class="day-title">Full Rest</div>
+        <div class="day-sub">Eat · Sleep 9hrs · Recover · Prepare</div>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <strong>Progressive Overload Rule:</strong> Add 2.5kg when you hit the top of the rep range on all sets. Track every session in a notes app. If you didn't add weight this week, you didn't grow.
+    </div>
+  </div>
+
+  <!-- PHASE B: HYPERTROPHY -->
+  <div class="phase-content" id="phase-hypertrophy">
+    <div class="phase-intro">
+      <div class="phase-intro-text">
+        <strong>Goal: Maximum muscle damage & volume.</strong> After 8 weeks of strength, your muscles are stronger but not fully developed. Now we pump volume into them — 8–15 reps, shorter rest, more sets. This is where size is built.
+      </div>
+      <div class="phase-meta">
+        <div class="pm-item">
+          <div class="pm-val">8–15</div>
+          <div class="pm-label">Rep Range</div>
+        </div>
+        <div class="pm-item">
+          <div class="pm-val">3–4</div>
+          <div class="pm-label">Sets</div>
+        </div>
+        <div class="pm-item">
+          <div class="pm-val">60–90s</div>
+          <div class="pm-label">Rest</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="days-grid">
+      <div class="day-card">
+        <div class="day-tag">Monday</div>
+        <div class="day-title">Chest — Hypertrophy</div>
+        <div class="day-sub">Volume · Stretch · Pump</div>
+        <ul class="ex-list">
+          <li><span class="ex-name">Incline DB Press</span><span class="ex-sets">4×10–12</span><span class="ex-note">Upper chest</span></li>
+          <li><span class="ex-name">Flat Barbell Press</span><span class="ex-sets">4×10</span></li>
+          <li><span class="ex-name">Cable Fly (low)</span><span class="ex-sets">4×15</span><span class="ex-note">Stretch at bottom</span></li>
+          <li><span class="ex-name">Pec Deck</span><span class="ex-sets">3×15</span><span class="ex-note">2s squeeze</span></li>
+          <li><span class="ex-name">Dips (bodyweight)</span><span class="ex-sets">3×failure</span></li>
+        </ul>
+      </div>
+
+      <div class="day-card">
+        <div class="day-tag">Tuesday</div>
+        <div class="day-title">Back — Hypertrophy</div>
+        <div class="day-sub">Width · Thickness · Traps</div>
+        <ul class="ex-list">
+          <li><span class="ex-name">Pull-ups (bodyweight)</span><span class="ex-sets">4×10–12</span></li>
+          <li><span class="ex-name">Lat Pulldown (wide)</span><span class="ex-sets">4×12</span><span class="ex-note">Full stretch</span></li>
+          <li><span class="ex-name">T-Bar Row</span><span class="ex-sets">4×12</span><span class="ex-note">Elbows back</span></li>
+          <li><span class="ex-name">Straight Arm Pulldown</span><span class="ex-sets">3×15</span><span class="ex-note">Lat isolation</span></li>
+          <li><span class="ex-name">Barbell Shrug</span><span class="ex-sets">4×15</span></li>
+        </ul>
+      </div>
+
+      <div class="day-card rest-day">
+        <div class="day-tag">Wednesday</div>
+        <div class="day-title">Rest</div>
+        <div class="day-sub">Core + Mobility</div>
+        <ul class="ex-list">
+          <li><span class="ex-name">Cable Crunch</span><span class="ex-sets">3×15</span></li>
+          <li><span class="ex-name">Plank</span><span class="ex-sets">3×60s</span></li>
+          <li><span class="ex-name">Hip Flexor Stretch</span><span class="ex-sets">10 min</span></li>
+        </ul>
+      </div>
+
+      <div class="day-card">
+        <div class="day-tag">Thursday</div>
+        <div class="day-title">Shoulders — Hypertrophy</div>
+        <div class="day-sub">Width is everything</div>
+        <ul class="ex-list">
+          <li><span class="ex-name">Overhead Press (DB)</span><span class="ex-sets">4×10–12</span></li>
+          <li><span class="ex-name">Lateral Raise (DB)</span><span class="ex-sets">5×15–20</span><span class="ex-note">4 sets light+1 heavy</span></li>
+          <li><span class="ex-name">Cable Lateral Raise</span><span class="ex-sets">4×15</span><span class="ex-note">Both arms</span></li>
+          <li><span class="ex-name">Rear Delt Fly (cable)</span><span class="ex-sets">4×15</span></li>
+          <li><span class="ex-name">Face Pulls</span><span class="ex-sets">4×20</span></li>
+        </ul>
+      </div>
+
+      <div class="day-card">
+        <div class="day-tag">Friday</div>
+        <div class="day-title">Arms — Hypertrophy</div>
+        <div class="day-sub">Biceps · Triceps</div>
+        <ul class="ex-list">
+          <li><span class="ex-name">EZ-Bar Curl</span><span class="ex-sets">4×12</span></li>
+          <li><span class="ex-name">Incline DB Curl</span><span class="ex-sets">3×12</span><span class="ex-note">Full stretch</span></li>
+          <li><span class="ex-name">Hammer Curl</span><span class="ex-sets">3×15</span><span class="ex-note">Brachialis</span></li>
+          <li><span class="ex-name">Skull Crushers</span><span class="ex-sets">4×12</span></li>
+          <li><span class="ex-name">Overhead Tricep Ext.</span><span class="ex-sets">3×15</span></li>
+          <li><span class="ex-name">Cable Pushdown</span><span class="ex-sets">3×15</span></li>
+        </ul>
+      </div>
+
+      <div class="day-card">
+        <div class="day-tag">Saturday</div>
+        <div class="day-title">Legs — Hypertrophy</div>
+        <div class="day-sub">Quads · Hams · Calves</div>
+        <ul class="ex-list">
+          <li><span class="ex-name">Squat</span><span class="ex-sets">4×10–12</span></li>
+          <li><span class="ex-name">Leg Press</span><span class="ex-sets">4×15</span><span class="ex-note">High volume</span></li>
+          <li><span class="ex-name">Leg Extension</span><span class="ex-sets">4×15</span><span class="ex-note">Quad peak</span></li>
+          <li><span class="ex-name">Leg Curl</span><span class="ex-sets">4×15</span></li>
+          <li><span class="ex-name">Calf Raise (seated)</span><span class="ex-sets">5×20</span></li>
+        </ul>
+      </div>
+
+      <div class="day-card rest-day" style="grid-column: 1 / -1;">
+        <div class="day-tag">Sunday</div>
+        <div class="day-title">Full Rest</div>
+        <div class="day-sub">Sleep 9hrs · Eat full calories · Recover completely</div>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <strong>Hypertrophy Rule:</strong> Feel the muscle, not the weight. Slow eccentrics (3 seconds down). Full stretch at bottom of every rep. If you can't feel it working, the weight is wrong or the form is off.
+    </div>
+  </div>
+</section>
+
+<!-- ══ DIET ══ -->
+<section class="diet-section reveal">
+  <div class="diet-inner">
+    <div class="diet-sec-head">
+      <span class="diet-sec-num">02 / NUTRITION</span>
+      <h2 class="diet-sec-title">Vegetarian <em>Meal Plan</em></h2>
+    </div>
+
+    <p style="font-size:0.82rem; color:rgba(255,255,255,0.45); max-width:560px; margin-bottom:2rem; line-height:1.8;">
+      3,200 calories · 160g protein · No eggs on Tuesday (replaced automatically). Built around Indian vegetarian food — cheap, accessible, effective.
+    </p>
+
+    <div class="calorie-bar-wrap">
+      <div class="calorie-label"><span>Protein 160g</span><span>640 kcal · 20%</span></div>
+      <div class="calorie-bar"><div class="calorie-fill" style="width:20%; background:var(--rust-light);"></div></div>
+
+      <div class="calorie-label"><span>Carbohydrates 380g</span><span>1520 kcal · 48%</span></div>
+      <div class="calorie-bar"><div class="calorie-fill" style="width:48%; background:#6b5040;"></div></div>
+
+      <div class="calorie-label"><span>Fats 115g</span><span>1035 kcal · 32%</span></div>
+      <div class="calorie-bar"><div class="calorie-fill" style="width:32%; background:#3d2e22;"></div></div>
+    </div>
+
+    <div class="macro-row">
+      <div class="macro-pill"><div class="macro-dot" style="background:var(--rust-light)"></div> Protein — Eggs, Paneer, Soya, Whey, Dal, Curd</div>
+      <div class="macro-pill"><div class="macro-dot" style="background:#6b5040"></div> Carbs — Rice, Roti, Oats, Banana, Sweet Potato</div>
+      <div class="macro-pill"><div class="macro-dot" style="background:#3d2e22"></div> Fats — Almonds, Peanut Butter, Milk, Ghee</div>
+    </div>
+
+    <div class="meals-grid">
+      <div class="meal-card">
+        <div class="meal-time">07:00 AM · WAKE UP</div>
+        <div class="meal-name">Power Breakfast</div>
+        <div class="meal-items">
+          <strong>3 whole eggs</strong> (scrambled in 1 tsp ghee)<br>
+          <strong>2 cups oats</strong> with full-fat milk + banana<br>
+          10 soaked almonds · 1 cup whole milk
+        </div>
+        <div class="meal-footer">
+          <span class="meal-protein">~42g protein</span>
+          <span class="meal-cal">~680 kcal</span>
+        </div>
+      </div>
+
+      <div class="meal-card">
+        <div class="meal-time">10:30 AM · MID-MORNING</div>
+        <div class="meal-name">Curd + Peanut Butter</div>
+        <div class="meal-items">
+          <strong>200g Greek-style curd</strong> (hung curd / chakka)<br>
+          <strong>2 tbsp peanut butter</strong> on 2 rice cakes<br>
+          1 apple or orange
+        </div>
+        <div class="meal-footer">
+          <span class="meal-protein">~22g protein</span>
+          <span class="meal-cal">~420 kcal</span>
+        </div>
+      </div>
+
+      <div class="meal-card">
+        <div class="meal-time">1:00 PM · LUNCH</div>
+        <div class="meal-name">Dal Paneer Thali</div>
+        <div class="meal-items">
+          <strong>2 cups cooked moong/masoor dal</strong><br>
+          <strong>150g paneer</strong> sabzi (dry)<br>
+          2 rotis + 1.5 cups rice · katori sabzi + salad
+        </div>
+        <div class="meal-footer">
+          <span class="meal-protein">~52g protein</span>
+          <span class="meal-cal">~780 kcal</span>
+        </div>
+      </div>
+
+      <div class="meal-card">
+        <div class="meal-time">4:00 PM · PRE-WORKOUT</div>
+        <div class="meal-name">Training Fuel</div>
+        <div class="meal-items">
+          <strong>1 scoop whey</strong> in 300ml whole milk<br>
+          <strong>2 bananas</strong> (fast carbs)<br>
+          Black coffee (optional, natural pre-workout)
+        </div>
+        <div class="meal-footer">
+          <span class="meal-protein">~35g protein</span>
+          <span class="meal-cal">~480 kcal</span>
+        </div>
+      </div>
+
+      <div class="meal-card">
+        <div class="meal-time">7:30 PM · POST-WORKOUT</div>
+        <div class="meal-name">Soya Chunks Recovery Dinner</div>
+        <div class="meal-items">
+          <strong>100g dry soya chunks</strong> curry (52g protein dry)<br>
+          2 rotis or <strong>rajma rice</strong> (1 cup rajma + 1 cup rice)<br>
+          Mixed vegetable sabzi · cucumber raita
+        </div>
+        <div class="meal-footer">
+          <span class="meal-protein">~55g protein</span>
+          <span class="meal-cal">~680 kcal</span>
+        </div>
+      </div>
+
+      <div class="meal-card">
+        <div class="meal-time">10:00 PM · BED</div>
+        <div class="meal-name">Casein Night Fuel</div>
+        <div class="meal-items">
+          <strong>1.5 cups warm full-fat milk</strong> with haldi<br>
+          <strong>2 tbsp peanut butter</strong> or 15 almonds<br>
+          Slow-digesting — feeds muscles overnight
+        </div>
+        <div class="meal-footer">
+          <span class="meal-protein">~18g protein</span>
+          <span class="meal-cal">~360 kcal</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tuesday-note">
+      <strong>⚠ Tuesday (No Eggs):</strong> Replace 3 eggs with 150g extra paneer OR 50g dry soya chunks in breakfast. Protein target stays at 160g. Everything else is identical. Don't let Tuesday become an excuse to undereat.
+    </div>
+  </div>
+</section>
+
+<!-- ══ SUPPLEMENTS ══ -->
+<section class="supps-section reveal">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">03 / SUPPLEMENTS</span>
+      <h2 class="sec-title">What to <em>Actually</em> Take</h2>
+    </div>
+
+    <div class="supp-grid">
+      <div class="supp-card">
+        <div class="supp-status status-yes">Priority</div>
+        <div class="supp-name">Whey Protein</div>
+        <div class="supp-dose">1 scoop · Pre or post workout · In milk</div>
+        <div class="supp-note">MuscleBlaze Biozyme or Nakpro. Fills your protein gap without 2 hours of cooking. Non-negotiable for vegetarians.</div>
+      </div>
+
+      <div class="supp-card">
+        <div class="supp-status status-yes">Priority</div>
+        <div class="supp-name">Vitamin B12</div>
+        <div class="supp-dose">500mcg · Daily with breakfast</div>
+        <div class="supp-note">Vegetarians are almost universally deficient. Critical for energy, nerve function, red blood cells. Without this, your recovery will always feel off.</div>
+      </div>
+
+      <div class="supp-card">
+        <div class="supp-status status-yes">Priority</div>
+        <div class="supp-name">Vitamin D3 + K2</div>
+        <div class="supp-dose">2000 IU D3 + 100mcg K2 · Daily</div>
+        <div class="supp-note">Most Indians are deficient year-round despite sun exposure. Directly impacts testosterone, bone density, and immune function.</div>
+      </div>
+
+      <div class="supp-card">
+        <div class="supp-status status-opt">Try It</div>
+        <div class="supp-name">Creatine Monohydrate</div>
+        <div class="supp-dose">3g/day · Post workout · With water</div>
+        <div class="supp-note">Hair loss was pre-existing — not creatine's fault. Start at 3g (not 5g). If hair concern persists, skip it. The strength gains are real but modest — not worth the stress.</div>
+      </div>
+
+      <div class="supp-card">
+        <div class="supp-status status-opt">Later</div>
+        <div class="supp-name">Omega-3 (Algae)</div>
+        <div class="supp-dose">1–2g EPA+DHA · With dinner</div>
+        <div class="supp-note">Algae-based (vegetarian). Reduces inflammation, speeds recovery, improves joint health. Add this at week 6–8 once diet is dialed in.</div>
+      </div>
+
+      <div class="supp-card">
+        <div class="supp-status status-no">Skip</div>
+        <div class="supp-name">Pre-Workouts / Fat Burners</div>
+        <div class="supp-dose">—</div>
+        <div class="supp-note">Marketing. A banana + black coffee is a better pre-workout than most products. Save the money for real food and whey.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PRINCIPLES ══ -->
+<section class="wrap reveal">
+  <div class="sec-head">
+    <span class="sec-num">04 / PRINCIPLES</span>
+    <h2 class="sec-title">The Rules That <em>Actually</em> Matter</h2>
+  </div>
+
+  <div class="principles-grid">
+    <div class="principle">
+      <div class="p-num">01</div>
+      <div>
+        <div class="p-title">Track Everything for 4 Weeks</div>
+        <div class="p-text">Download MyFitnessPal. Log every meal. Most people eating "a lot" are still 500+ calories under. You cannot fix what you don't measure. Do this before changing anything else.</div>
+      </div>
+    </div>
+
+    <div class="principle">
+      <div class="p-num">02</div>
+      <div>
+        <div class="p-title">Weigh In Every Monday</div>
+        <div class="p-text">Empty stomach, post-toilet, before eating. Target: +0.5–1kg per month. Faster = fat gain. Slower = not eating enough. Adjust calories based on the scale, not feelings.</div>
+      </div>
+    </div>
+
+    <div class="principle">
+      <div class="p-num">03</div>
+      <div>
+        <div class="p-title">Soya Chunks Are Your Secret Weapon</div>
+        <div class="p-text">52g protein per 100g dry weight. Cheaper than any supplement. Vegetarian. Eat them at least once daily — curry, dry roast, or added to dal. Game-changer for Indian vegetarians.</div>
+      </div>
+    </div>
+
+    <div class="principle">
+      <div class="p-num">04</div>
+      <div>
+        <div class="p-title">Never Miss a Meal</div>
+        <div class="p-text">3,200 calories doesn't happen by accident. You need to eat every 3–3.5 hours, deliberately. Missing meals is the #1 reason intermediates stay the same weight for years.</div>
+      </div>
+    </div>
+
+    <div class="principle">
+      <div class="p-num">05</div>
+      <div>
+        <div class="p-title">Add Weight, Not Excuses</div>
+        <div class="p-text">Every session, you should be attempting to lift more than last week. Write down your lifts. No notepad = no progress. Progressive overload is the only proven driver of muscle growth.</div>
+      </div>
+    </div>
+
+    <div class="principle">
+      <div class="p-num">06</div>
+      <div>
+        <div class="p-title">Sleep Is the Anabolic Window</div>
+        <div class="p-text">Growth hormone peaks during deep sleep. Muscle protein synthesis happens at night. 7 hours minimum, 9 hours ideal. No supplement replaces this. Treat sleep like training.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TIMELINE ══ -->
+<section class="timeline-section reveal">
+  <div class="timeline-inner">
+    <div class="tl-head">
+      <span class="tl-num">05 / ROADMAP</span>
+      <h2 class="tl-title">Realistic Timeline</h2>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-period">Month 1–2</div>
+        <div class="tl-heading">Foundation Reset</div>
+        <div class="tl-text">Dial in nutrition. Start tracking. Strength phase. Your body will respond fast due to muscle memory — expect 2–3kg gain, mostly muscle.</div>
+        <div class="tl-weight">~72kg</div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-period">Month 3–4</div>
+        <div class="tl-heading">Visible Growth</div>
+        <div class="tl-text">Switch to hypertrophy phase. Chest, shoulders, and back begin to visibly develop. Clothes fit differently. Scale moving consistently.</div>
+        <div class="tl-weight">~74kg</div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-period">Month 5–8</div>
+        <div class="tl-heading">Real Mass</div>
+        <div class="tl-text">Second strength cycle. Lifts significantly heavier. Shoulder-to-waist ratio noticeably wider. People start commenting. The compound interest of consistency.</div>
+        <div class="tl-weight">~77kg</div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-period">Month 9–12</div>
+        <div class="tl-heading">Greek God Territory</div>
+        <div class="tl-text">Back to hypertrophy. Full physique transformation. Dense, proportional muscle. The statue in that image starts to feel attainable — not a fantasy.</div>
+        <div class="tl-weight">~80kg</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  "The kitchen builds the body. The gym just tells it where to put the muscle."
+  <strong>Now eat. Lift heavy. Sleep. Repeat for 365 days.</strong>
+</footer>
+
+<script>
+  // Phase switcher
+  function switchPhase(phase) {
+    document.querySelectorAll('.phase-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+    document.getElementById('phase-' + phase).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  revealEls.forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
